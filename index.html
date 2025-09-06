@@ -20,46 +20,46 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
-            overflow-x: hidden;
+            padding: 10px;
+            overflow: hidden;
         }
         
         .container {
             display: flex;
             flex-direction: column;
-            max-width: 1200px;
             width: 100%;
+            max-width: 1000px;
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
         }
         
         .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             color: white;
         }
         
         .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
+            font-size: 2rem;
+            margin-bottom: 5px;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
         }
         
         .game-area {
             display: flex;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: 15px;
         }
         
         .left-panel {
             flex: 1;
-            min-width: 300px;
+            min-width: 200px;
             background: rgba(0, 0, 0, 0.3);
-            border-radius: 15px;
-            padding: 15px;
+            border-radius: 10px;
+            padding: 10px;
             color: white;
         }
         
@@ -71,18 +71,18 @@
         
         #gameCanvas {
             background: #111;
-            border-radius: 15px;
+            border-radius: 10px;
             width: 100%;
-            aspect-ratio: 1/1;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            height: 500px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
         }
         
         .joystick-container {
             position: absolute;
-            bottom: 20px;
-            left: 20px;
-            width: 120px;
-            height: 120px;
+            bottom: 15px;
+            left: 15px;
+            width: 100px;
+            height: 100px;
             display: none;
         }
         
@@ -95,42 +95,42 @@
         }
         
         #joystick-handle {
-            width: 40px;
-            height: 40px;
+            width: 35px;
+            height: 35px;
             background: white;
             border-radius: 50%;
             position: absolute;
-            top: 40px;
-            left: 40px;
+            top: 32.5px;
+            left: 32.5px;
             cursor: move;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
         }
         
         .login-form {
             text-align: center;
-            padding: 20px;
+            padding: 15px;
         }
         
         .login-form input {
-            padding: 12px 15px;
+            padding: 10px;
             border: none;
-            border-radius: 8px;
-            margin: 10px 0;
-            width: 80%;
-            max-width: 300px;
-            font-size: 1rem;
+            border-radius: 5px;
+            margin: 8px 0;
+            width: 90%;
+            max-width: 250px;
+            font-size: 0.9rem;
         }
         
         .login-form button {
-            padding: 12px 25px;
+            padding: 10px 20px;
             background: #4CAF50;
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 5px;
             cursor: pointer;
-            font-size: 1rem;
-            margin-top: 10px;
-            transition: background 0.3s;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            transition: background 0.2s;
         }
         
         .login-form button:hover {
@@ -138,36 +138,38 @@
         }
         
         .player-list {
-            margin-top: 20px;
+            margin-top: 15px;
         }
         
         .player-list h3 {
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             text-align: center;
             color: #FFD700;
+            font-size: 1rem;
         }
         
         #players {
             list-style: none;
-            max-height: 300px;
+            max-height: 200px;
             overflow-y: auto;
+            font-size: 0.9rem;
         }
         
         #players li {
-            padding: 10px;
-            margin: 8px 0;
+            padding: 8px;
+            margin: 5px 0;
             background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
+            border-radius: 5px;
             display: flex;
             justify-content: space-between;
         }
         
         .player-color {
             display: inline-block;
-            width: 15px;
-            height: 15px;
+            width: 12px;
+            height: 12px;
             border-radius: 50%;
-            margin-right: 10px;
+            margin-right: 8px;
         }
         
         .score {
@@ -175,48 +177,21 @@
             font-weight: bold;
         }
         
-        .instructions {
-            margin-top: 20px;
-            padding: 15px;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 10px;
-        }
-        
-        .instructions h3 {
-            margin-bottom: 10px;
-            color: #4CAF50;
-        }
-        
-        .instructions ul {
-            padding-left: 20px;
-        }
-        
-        .instructions li {
-            margin-bottom: 8px;
-        }
-        
-        .game-over {
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
             display: none;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0, 0, 0, 0.8);
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-            color: white;
-            z-index: 10;
         }
         
-        .game-over button {
-            padding: 10px 20px;
-            background: #4CAF50;
+        .control-btn {
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
             color: white;
             border: none;
             border-radius: 5px;
             cursor: pointer;
-            margin-top: 15px;
         }
         
         @media (max-width: 768px) {
@@ -231,6 +206,24 @@
             .joystick-container {
                 display: block;
             }
+            
+            .controls {
+                display: flex;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            #gameCanvas {
+                height: 350px;
+            }
+            
+            .left-panel {
+                min-width: 100%;
+            }
         }
     </style>
 </head>
@@ -238,7 +231,6 @@
     <div class="container">
         <div class="header">
             <h1>Многопользовательская Змейка</h1>
-            <p>Управляйте змейкой, собирайте еду и избегайте столкновений!</p>
         </div>
         
         <div class="game-area">
@@ -252,17 +244,6 @@
                     <h3>Топ игроков</h3>
                     <ul id="players"></ul>
                 </div>
-                
-                <div class="instructions">
-                    <h3>Как играть:</h3>
-                    <ul>
-                        <li>Используйте джойстик для управления змейкой</li>
-                        <li>Собирайте еду, чтобы увеличить длину змейки</li>
-                        <li>Избегайте столкновений с другими змейками и стенами</li>
-                        <li>При столкновении ваша змейка уменьшится</li>
-                        <li>Чем больше ваша змейка, тем выше вы в топе!</li>
-                    </ul>
-                </div>
             </div>
             
             <div class="game-canvas-container">
@@ -272,12 +253,16 @@
                         <div id="joystick-handle"></div>
                     </div>
                 </div>
-                <div class="game-over" id="gameOver">
-                    <h2>Игра окончена!</h2>
-                    <p>Ваша змейка разбилась</p>
-                    <button id="restartButton">Играть снова</button>
-                </div>
             </div>
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" id="upBtn">↑</button>
+            <div>
+                <button class="control-btn" id="leftBtn">←</button>
+                <button class="control-btn" id="rightBtn">→</button>
+            </div>
+            <button class="control-btn" id="downBtn">↓</button>
         </div>
     </div>
 
@@ -305,8 +290,14 @@
         const usernameInput = document.getElementById('usernameInput');
         const loginButton = document.getElementById('loginButton');
         const joystickHandle = document.getElementById('joystick-handle');
-        const gameOverScreen = document.getElementById('gameOver');
-        const restartButton = document.getElementById('restartButton');
+        const upBtn = document.getElementById('upBtn');
+        const downBtn = document.getElementById('downBtn');
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        
+        // Set canvas size
+        canvas.width = 600;
+        canvas.height = 500;
         
         let players = {};
         let foods = {};
@@ -318,19 +309,10 @@
         let joystickDirection = { x: 0, y: 0 };
         let playerRef = null;
         let inactivityTimer = null;
-        
-        // Set canvas size based on container
-        function resizeCanvas() {
-            const container = canvas.parentElement;
-            canvas.width = container.clientWidth;
-            canvas.height = container.clientWidth; // Square aspect ratio
-        }
+        let direction = { x: 0, y: 0 };
         
         // Initialize game
         function initGame() {
-            resizeCanvas();
-            window.addEventListener('resize', resizeCanvas);
-            
             // Add event listeners for joystick
             joystickHandle.addEventListener('mousedown', startJoystick);
             joystickHandle.addEventListener('touchstart', startJoystick, { passive: false });
@@ -347,8 +329,27 @@
                 if (e.key === 'Enter') login();
             });
             
-            // Restart button event
-            restartButton.addEventListener('click', restartGame);
+            // Control buttons events
+            upBtn.addEventListener('mousedown', () => setDirection(0, -1));
+            downBtn.addEventListener('mousedown', () => setDirection(0, 1));
+            leftBtn.addEventListener('mousedown', () => setDirection(-1, 0));
+            rightBtn.addEventListener('mousedown', () => setDirection(1, 0));
+            
+            upBtn.addEventListener('touchstart', (e) => { e.preventDefault(); setDirection(0, -1); });
+            downBtn.addEventListener('touchstart', (e) => { e.preventDefault(); setDirection(0, 1); });
+            leftBtn.addEventListener('touchstart', (e) => { e.preventDefault(); setDirection(-1, 0); });
+            rightBtn.addEventListener('touchstart', (e) => { e.preventDefault(); setDirection(1, 0); });
+            
+            // Release buttons
+            const releaseDirection = () => setDirection(0, 0);
+            upBtn.addEventListener('mouseup', releaseDirection);
+            downBtn.addEventListener('mouseup', releaseDirection);
+            leftBtn.addEventListener('mouseup', releaseDirection);
+            rightBtn.addEventListener('mouseup', releaseDirection);
+            upBtn.addEventListener('touchend', releaseDirection);
+            downBtn.addEventListener('touchend', releaseDirection);
+            leftBtn.addEventListener('touchend', releaseDirection);
+            rightBtn.addEventListener('touchend', releaseDirection);
             
             // Start game loop
             requestAnimationFrame(gameLoop);
@@ -357,7 +358,23 @@
             generateInitialFood();
             
             // Check for inactive players periodically
-            setInterval(checkInactivePlayers, 30000); // Check every 30 seconds
+            setInterval(checkInactivePlayers, 30000);
+        }
+        
+        // Set direction
+        function setDirection(x, y) {
+            direction.x = x;
+            direction.y = y;
+            
+            if (playerId && players[playerId]) {
+                database.ref('players/' + playerId).update({
+                    dx: direction.x * 3,
+                    dy: direction.y * 3,
+                    lastActive: Date.now()
+                });
+            }
+            
+            resetInactivityTimer();
         }
         
         // Generate random color for player
@@ -394,6 +411,7 @@
             loginForm.style.display = 'none';
             if (/Mobi|Android/i.test(navigator.userAgent)) {
                 document.querySelector('.joystick-container').style.display = 'block';
+                document.querySelector('.controls').style.display = 'flex';
             }
             
             gameActive = true;
@@ -411,18 +429,6 @@
             database.ref('foods').on('value', (snapshot) => {
                 foods = snapshot.val() || {};
             });
-            
-            // Listen for own player data
-            playerRef.on('value', (snapshot) => {
-                const playerData = snapshot.val();
-                if (!playerData) {
-                    // Player was removed (inactive or manually)
-                    if (gameActive) {
-                        gameActive = false;
-                        showGameOver();
-                    }
-                }
-            });
         }
         
         // Reset inactivity timer
@@ -438,17 +444,15 @@
                     alert('Вы были отключены за неактивность');
                     restartGame();
                 }
-            }, 180000); // 3 minutes
+            }, 180000);
         }
         
         // Check for inactive players
         function checkInactivePlayers() {
             const now = Date.now();
             for (const id in players) {
-                if (now - players[id].lastActive > 180000) { // 3 minutes
+                if (now - players[id].lastActive > 180000) {
                     database.ref('players/' + id).remove();
-                    
-                    // Create food from inactive player
                     createFoodFromPlayer(players[id]);
                 }
             }
@@ -488,7 +492,6 @@
         
         // Generate initial food
         function generateInitialFood() {
-            // Check if foods already exist
             database.ref('foods').once('value', (snapshot) => {
                 if (!snapshot.val() || Object.keys(snapshot.val()).length < 20) {
                     for (let i = 0; i < 30; i++) {
@@ -580,8 +583,8 @@
             joystickActive = false;
             
             // Reset joystick handle position
-            joystickHandle.style.left = '40px';
-            joystickHandle.style.top = '40px';
+            joystickHandle.style.left = '32.5px';
+            joystickHandle.style.top = '32.5px';
             
             // Stop player movement
             if (playerId && players[playerId]) {
@@ -596,18 +599,12 @@
             joystickDirection.y = 0;
         }
         
-        // Show game over screen
-        function showGameOver() {
-            gameOverScreen.style.display = 'block';
-        }
-        
         // Restart game
         function restartGame() {
             if (playerId) {
                 database.ref('players/' + playerId).remove();
             }
             
-            gameOverScreen.style.display = 'none';
             loginForm.style.display = 'block';
             usernameInput.value = '';
             
@@ -683,7 +680,8 @@
             if (player.size <= 5) {
                 // Player is eliminated
                 database.ref('players/' + playerId).remove();
-                showGameOver();
+                alert('Ваша змейка разбилась!');
+                restartGame();
             } else {
                 // Reduce player size
                 database.ref('players/' + playerId).update({
