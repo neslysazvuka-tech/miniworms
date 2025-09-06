@@ -310,6 +310,7 @@
         let playerRef = null;
         let inactivityTimer = null;
         let direction = { x: 0, y: 0 };
+        let lastPlayerUpdate = 0;
         
         // Initialize game
         function initGame() {
@@ -423,6 +424,26 @@
             database.ref('players').on('value', (snapshot) => {
                 players = snapshot.val() || {};
                 updatePlayersList();
+                
+                // Update player positions based on their velocity
+                const now = Date.now();
+                const deltaTime = (now - lastPlayerUpdate) / 1000;
+                lastPlayerUpdate = now;
+                
+                if (deltaTime > 0) {
+                    for (const id in players) {
+                        const player = players[id];
+                        // Update position based on velocity
+                        player.x += player.dx * deltaTime * 60;
+                        player.y += player.dy * deltaTime * 60;
+                        
+                        // Wrap around screen edges
+                        if (player.x < 0) player.x = canvas.width;
+                        if (player.x > canvas.width) player.x = 0;
+                        if (player.y < 0) player.y = canvas.height;
+                        if (player.y > canvas.height) player.y = 0;
+                    }
+                }
             });
             
             // Listen for food updates
@@ -623,11 +644,11 @@
             
             const player = players[playerId];
             
-            // Check wall collisions
-            if (player.x < 0 || player.x > canvas.width || player.y < 0 || player.y > canvas.height) {
-                handleCollision();
-                return;
-            }
+            // Check wall collisions (wrap around instead of collision)
+            if (player.x < 0) player.x = canvas.width;
+            if (player.x > canvas.width) player.x = 0;
+            if (player.y < 0) player.y = canvas.height;
+            if (player.y > canvas.height) player.y = 0;
             
             // Check player collisions
             for (const id in players) {
