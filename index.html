@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Многопользовательская Змейка</title>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .left-panel {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            color: white;
+        }
+        
+        .game-canvas-container {
+            flex: 2;
+            min-width: 400px;
+            position: relative;
+        }
+        
+        #gameCanvas {
+            background: #111;
+            border-radius: 15px;
+            width: 100%;
+            aspect-ratio: 1/1;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .joystick-container {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 120px;
+            height: 120px;
+            display: none;
+        }
+        
+        #joystick {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            position: relative;
+        }
+        
+        #joystick-handle {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            cursor: move;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .login-form {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .login-form input {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            margin: 10px 0;
+            width: 80%;
+            max-width: 300px;
+            font-size: 1rem;
+        }
+        
+        .login-form button {
+            padding: 12px 25px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .login-form button:hover {
+            background: #45a049;
+        }
+        
+        .player-list {
+            margin-top: 20px;
+        }
+        
+        .player-list h3 {
+            margin-bottom: 10px;
+            text-align: center;
+            color: #FFD700;
+        }
+        
+        #players {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        #players li {
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .player-color {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .score {
+            color: #FFD700;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            z-index: 10;
+        }
+        
+        .game-over button {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .game-canvas-container {
+                order: -1;
+            }
+            
+            .joystick-container {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Многопользовательская Змейка</h1>
+            <p>Управляйте змейкой, собирайте еду и избегайте столкновений!</p>
+        </div>
+        
+        <div class="game-area">
+            <div class="left-panel">
+                <div class="login-form" id="loginForm">
+                    <input type="text" id="usernameInput" placeholder="Введите ваше имя" maxlength="15">
+                    <button id="loginButton">Начать игру</button>
+                </div>
+                
+                <div class="player-list">
+                    <h3>Топ игроков</h3>
+                    <ul id="players"></ul>
+                </div>
+                
+                <div class="instructions">
+                    <h3>Как играть:</h3>
+                    <ul>
+                        <li>Используйте джойстик для управления змейкой</li>
+                        <li>Собирайте еду, чтобы увеличить длину змейки</li>
+                        <li>Избегайте столкновений с другими змейками и стенами</li>
+                        <li>При столкновении ваша змейка уменьшится</li>
+                        <li>Чем больше ваша змейка, тем выше вы в топе!</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="game-canvas-container">
+                <canvas id="gameCanvas"></canvas>
+                <div class="joystick-container">
+                    <div id="joystick">
+                        <div id="joystick-handle"></div>
+                    </div>
+                </div>
+                <div class="game-over" id="gameOver">
+                    <h2>Игра окончена!</h2>
+                    <p>Ваша змейка разбилась</p>
+                    <button id="restartButton">Играть снова</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2WvLmjgcv1YDwLRsVj6qAwbjMqG1hbKY",
+            authDomain: "bindr-cac29.firebaseapp.com",
+            databaseURL: "https://bindr-cac29-default-rtdb.firebaseio.com",
+            projectId: "bindr-cac29",
+            storageBucket: "bindr-cac29.firebasestorage.app",
+            messagingSenderId: "888959223947",
+            appId: "1:888959223947:web:c7e829c917354c9594ac8e"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const playersList = document.getElementById('players');
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('usernameInput');
+        const loginButton = document.getElementById('loginButton');
+        const joystickHandle = document.getElementById('joystick-handle');
+        const gameOverScreen = document.getElementById('gameOver');
+        const restartButton = document.getElementById('restartButton');
+        
+        let players = {};
+        let foods = {};
+        let playerId = null;
+        let playerColor = null;
+        let lastUpdateTime = 0;
+        let gameActive = false;
+        let joystickActive = false;
+        let joystickDirection = { x: 0, y: 0 };
+        let playerRef = null;
+        let inactivityTimer = null;
+        
+        // Set canvas size based on container
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientWidth; // Square aspect ratio
+        }
+        
+        // Initialize game
+        function initGame() {
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Add event listeners for joystick
+            joystickHandle.addEventListener('mousedown', startJoystick);
+            joystickHandle.addEventListener('touchstart', startJoystick, { passive: false });
+            
+            window.addEventListener('mousemove', moveJoystick);
+            window.addEventListener('touchmove', moveJoystick, { passive: false });
+            
+            window.addEventListener('mouseup', stopJoystick);
+            window.addEventListener('touchend', stopJoystick);
+            
+            // Login button event
+            loginButton.addEventListener('click', login);
+            usernameInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') login();
+            });
+            
+            // Restart button event
+            restartButton.addEventListener('click', restartGame);
+            
+            // Start game loop
+            requestAnimationFrame(gameLoop);
+            
+            // Generate initial foods
+            generateInitialFood();
+            
+            // Check for inactive players periodically
+            setInterval(checkInactivePlayers, 30000); // Check every 30 seconds
+        }
+        
+        // Generate random color for player
+        function generateRandomColor() {
+            const hue = Math.floor(Math.random() * 360);
+            return `hsl(${hue}, 100%, 50%)`;
+        }
+        
+        // Login function
+        function login() {
+            const username = usernameInput.value.trim();
+            if (username.length < 2) {
+                alert('Имя пользователя должно содержать не менее 2 символов');
+                return;
+            }
+            
+            playerId = Math.random().toString(36).substr(2, 9);
+            playerColor = generateRandomColor();
+            
+            // Create player in Firebase
+            playerRef = database.ref('players/' + playerId);
+            playerRef.set({
+                name: username,
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                dx: 0,
+                dy: 0,
+                size: 5,
+                color: playerColor,
+                lastActive: Date.now()
+            });
+            
+            // Hide login form, show joystick on mobile
+            loginForm.style.display = 'none';
+            if (/Mobi|Android/i.test(navigator.userAgent)) {
+                document.querySelector('.joystick-container').style.display = 'block';
+            }
+            
+            gameActive = true;
+            
+            // Reset inactivity timer
+            resetInactivityTimer();
+            
+            // Listen for players updates
+            database.ref('players').on('value', (snapshot) => {
+                players = snapshot.val() || {};
+                updatePlayersList();
+            });
+            
+            // Listen for food updates
+            database.ref('foods').on('value', (snapshot) => {
+                foods = snapshot.val() || {};
+            });
+            
+            // Listen for own player data
+            playerRef.on('value', (snapshot) => {
+                const playerData = snapshot.val();
+                if (!playerData) {
+                    // Player was removed (inactive or manually)
+                    if (gameActive) {
+                        gameActive = false;
+                        showGameOver();
+                    }
+                }
+            });
+        }
+        
+        // Reset inactivity timer
+        function resetInactivityTimer() {
+            if (inactivityTimer) {
+                clearTimeout(inactivityTimer);
+            }
+            
+            inactivityTimer = setTimeout(() => {
+                if (playerId) {
+                    // Remove player due to inactivity
+                    playerRef.remove();
+                    alert('Вы были отключены за неактивность');
+                    restartGame();
+                }
+            }, 180000); // 3 minutes
+        }
+        
+        // Check for inactive players
+        function checkInactivePlayers() {
+            const now = Date.now();
+            for (const id in players) {
+                if (now - players[id].lastActive > 180000) { // 3 minutes
+                    database.ref('players/' + id).remove();
+                    
+                    // Create food from inactive player
+                    createFoodFromPlayer(players[id]);
+                }
+            }
+        }
+        
+        // Create food from player remains
+        function createFoodFromPlayer(player) {
+            for (let i = 0; i < player.size; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 20;
+                const food = {
+                    x: player.x + Math.cos(angle) * distance,
+                    y: player.y + Math.sin(angle) * distance,
+                    color: player.color
+                };
+                
+                database.ref('foods').push(food);
+            }
+        }
+        
+        // Update players list in the UI
+        function updatePlayersList() {
+            playersList.innerHTML = '';
+            
+            // Sort players by size (descending)
+            const sortedPlayers = Object.entries(players).sort((a, b) => b[1].size - a[1].size);
+            
+            sortedPlayers.forEach(([id, player]) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span><div class="player-color" style="background: ${player.color}"></div>${player.name}</span>
+                    <span class="score">${player.size}</span>
+                `;
+                playersList.appendChild(li);
+            });
+        }
+        
+        // Generate initial food
+        function generateInitialFood() {
+            // Check if foods already exist
+            database.ref('foods').once('value', (snapshot) => {
+                if (!snapshot.val() || Object.keys(snapshot.val()).length < 20) {
+                    for (let i = 0; i < 30; i++) {
+                        const food = {
+                            x: Math.random() * canvas.width,
+                            y: Math.random() * canvas.height,
+                            color: `hsl(${Math.random() * 360}, 100%, 50%)`
+                        };
+                        
+                        database.ref('foods').push(food);
+                    }
+                }
+            });
+        }
+        
+        // Generate food at random positions
+        function generateFood() {
+            const food = {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                color: `hsl(${Math.random() * 360}, 100%, 50%)`
+            };
+            
+            database.ref('foods').push(food);
+        }
+        
+        // Joystick functions
+        function startJoystick(e) {
+            e.preventDefault();
+            joystickActive = true;
+            resetInactivityTimer();
+        }
+        
+        function moveJoystick(e) {
+            if (!joystickActive) return;
+            
+            e.preventDefault();
+            const joystick = document.getElementById('joystick');
+            const rect = joystick.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            let clientX, clientY;
+            
+            if (e.type === 'mousemove') {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            } else {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            }
+            
+            // Calculate direction vector
+            let dx = clientX - centerX;
+            let dy = clientY - centerY;
+            
+            // Normalize vector
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            const maxDistance = rect.width / 2 - joystickHandle.offsetWidth / 2;
+            
+            if (distance > maxDistance) {
+                dx = (dx / distance) * maxDistance;
+                dy = (dy / distance) * maxDistance;
+            }
+            
+            // Update joystick handle position
+            joystickHandle.style.left = `${rect.width / 2 + dx - joystickHandle.offsetWidth / 2}px`;
+            joystickHandle.style.top = `${rect.height / 2 + dy - joystickHandle.offsetHeight / 2}px`;
+            
+            // Set direction (normalized)
+            joystickDirection.x = dx / maxDistance;
+            joystickDirection.y = dy / maxDistance;
+            
+            // Update player direction in Firebase
+            if (playerId && players[playerId]) {
+                database.ref('players/' + playerId).update({
+                    dx: joystickDirection.x * 3,
+                    dy: joystickDirection.y * 3,
+                    lastActive: Date.now()
+                });
+            }
+            
+            resetInactivityTimer();
+        }
+        
+        function stopJoystick() {
+            if (!joystickActive) return;
+            
+            joystickActive = false;
+            
+            // Reset joystick handle position
+            joystickHandle.style.left = '40px';
+            joystickHandle.style.top = '40px';
+            
+            // Stop player movement
+            if (playerId && players[playerId]) {
+                database.ref('players/' + playerId).update({
+                    dx: 0,
+                    dy: 0,
+                    lastActive: Date.now()
+                });
+            }
+            
+            joystickDirection.x = 0;
+            joystickDirection.y = 0;
+        }
+        
+        // Show game over screen
+        function showGameOver() {
+            gameOverScreen.style.display = 'block';
+        }
+        
+        // Restart game
+        function restartGame() {
+            if (playerId) {
+                database.ref('players/' + playerId).remove();
+            }
+            
+            gameOverScreen.style.display = 'none';
+            loginForm.style.display = 'block';
+            usernameInput.value = '';
+            
+            playerId = null;
+            gameActive = false;
+            
+            if (inactivityTimer) {
+                clearTimeout(inactivityTimer);
+                inactivityTimer = null;
+            }
+        }
+        
+        // Check collisions
+        function checkCollisions() {
+            if (!playerId || !players[playerId]) return;
+            
+            const player = players[playerId];
+            
+            // Check wall collisions
+            if (player.x < 0 || player.x > canvas.width || player.y < 0 || player.y > canvas.height) {
+                handleCollision();
+                return;
+            }
+            
+            // Check player collisions
+            for (const id in players) {
+                if (id === playerId) continue;
+                
+                const otherPlayer = players[id];
+                const dx = player.x - otherPlayer.x;
+                const dy = player.y - otherPlayer.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < player.size + otherPlayer.size) {
+                    handleCollision();
+                    return;
+                }
+            }
+            
+            // Check food collisions
+            for (const foodId in foods) {
+                const food = foods[foodId];
+                const dx = player.x - food.x;
+                const dy = player.y - food.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < player.size + 3) {
+                    // Collect food
+                    database.ref('foods/' + foodId).remove();
+                    
+                    // Increase player size
+                    database.ref('players/' + playerId).update({
+                        size: player.size + 1,
+                        lastActive: Date.now()
+                    });
+                    
+                    // Generate new food
+                    generateFood();
+                }
+            }
+        }
+        
+        // Handle collision
+        function handleCollision() {
+            if (!playerId || !players[playerId]) return;
+            
+            const player = players[playerId];
+            
+            // Create food from player remains
+            createFoodFromPlayer(player);
+            
+            // Check if player is eliminated
+            if (player.size <= 5) {
+                // Player is eliminated
+                database.ref('players/' + playerId).remove();
+                showGameOver();
+            } else {
+                // Reduce player size
+                database.ref('players/' + playerId).update({
+                    size: Math.max(5, Math.floor(player.size * 0.7)),
+                    lastActive: Date.now()
+                });
+            }
+        }
+        
+        // Main game loop
+        function gameLoop(timestamp) {
+            const deltaTime = timestamp - lastUpdateTime;
+            lastUpdateTime = timestamp;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw foods
+            for (const foodId in foods) {
+                const food = foods[foodId];
+                ctx.beginPath();
+                ctx.arc(food.x, food.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = food.color;
+                ctx.fill();
+                ctx.closePath();
+            }
+            
+            // Draw players
+            for (const id in players) {
+                const player = players[id];
+                
+                // Draw snake (as a circle for simplicity)
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+                ctx.fillStyle = player.color;
+                ctx.fill();
+                ctx.closePath();
+                
+                // Draw player name
+                ctx.font = '12px Arial';
+                ctx.fillStyle = 'white';
+                ctx.textAlign = 'center';
+                ctx.fillText(player.name, player.x, player.y - player.size - 5);
+            }
+            
+            // Check collisions
+            if (gameActive) {
+                checkCollisions();
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Initialize the game
+        initGame();
+    </script>
+</body>
+</html>
